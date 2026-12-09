@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin · Daily data generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--green:#00875A;--green-night:#02301f;--red:#CE1126;--gold:#FCD116;--ink:#10231a;--muted:#5d6f65;--line:#e3e9e2;--paper:#f6f8f4}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--paper);color:var(--ink);font-size:15px;line-height:1.5}
+  h1,h2,h3{font-family:Outfit,Inter,sans-serif;margin:0}
+  .ribbon{height:6px;background:linear-gradient(90deg,var(--green) 0 33%,#fff 33% 40%,var(--red) 40% 60%,var(--gold) 60% 80%,var(--green) 80%)}
+  header{background:var(--green-night);color:#fff;padding:22px 0}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+  header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  header p{margin:4px 0 0;color:rgba(255,255,255,.7);font-size:14px}
+  header a{color:var(--gold);font-weight:600;text-decoration:none}
+  main{padding:26px 0 60px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:18px;box-shadow:0 6px 18px -12px rgba(2,48,31,.25)}
+  .step{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--green);color:#fff;font-weight:700;font-size:14px;margin-right:10px}
+  .card h2{font-size:20px;display:flex;align-items:center;margin-bottom:12px}
+  .muted{color:var(--muted)}
+  code{background:#eef2ee;padding:2px 6px;border-radius:6px;font-size:13px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .drop{border:2px dashed #b9cbbf;border-radius:14px;padding:26px;text-align:center;cursor:pointer;background:var(--paper);transition:.2s}
+  .drop.over{border-color:var(--green);background:#e9f5ee}
+  .drop b{display:block;font-family:Outfit;font-size:17px}
+  textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:12px;padding:12px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;resize:vertical;background:#fbfcfa}
+  textarea:focus,input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(0,135,90,.12)}
+  input[type=datetime-local]{border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit}
+  .btn{border:0;border-radius:10px;padding:11px 17px;font:600 14.5px Inter,sans-serif;cursor:pointer;display:inline-flex;gap:7px;align-items:center}
+  .btn-g{background:var(--green);color:#fff}.btn-y{background:var(--gold);color:var(--green-night)}.btn-o{background:#fff;border:1px solid var(--line);color:var(--ink)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .msg{border-radius:12px;padding:12px 14px;margin-top:14px;font-size:14px}
+  .msg.err{background:#fdecee;color:#8a0f1f;border:1px solid #f6c3ca}
+  .msg.warn{background:#fff8d6;color:#6b5200;border:1px solid #f1df8a}
+  .msg.ok{background:#e7f6ee;color:#0b5a37;border:1px solid #bfe5cf}
+  .msg ul{margin:6px 0 0;padding-left:20px}
+  .config{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;font-size:13.5px}
+  .config div{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .config b{display:block;font-size:14.5px}
+  .tabs{display:flex;gap:6px;margin:4px 0 12px}
+  .tab{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;font:600 14px Inter;cursor:pointer;color:var(--muted)}
+  .tab.on{background:var(--green);color:#fff;border-color:var(--green)}
+  .tablewrap{overflow:auto;max-height:520px;border:1px solid var(--line);border-radius:12px}
+  table{border-collapse:collapse;width:100%;font-size:13.5px}
+  th{position:sticky;top:0;background:#f1f5f1;text-align:right;padding:9px 10px;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);white-space:nowrap}
+  td{padding:8px 10px;border-top:1px solid #eef2ee;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}
+  td.pts{color:#0b5a37;font-weight:600} td.tot{font-weight:700}
+  tr.top td{background:#fffbe3}
+  tr.div td{border-top:3px solid var(--gold)}
+  .note{font-size:13px;color:var(--muted);margin-top:8px}
+  @media(max-width:800px){.grid2,.config{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="ribbon"></div>
+<header><div class="wrap">
+  <div><h1 id="adminTitle">Daily data generator</h1><p>West Africa IB Champions League · admin only. Your CSV never leaves this browser.</p></div>
+  <a href="index.html" target="_blank">Open public leaderboard ↗</a>
+</div></header>
+
+<main><div class="wrap">
+
+  <div class="card">
+    <h2>Current settings <span class="muted" style="font-weight:500;font-size:14px;margin-left:8px">(read from data.js)</span></h2>
+    <div class="config" id="config"></div>
+    <p class="note">Dates, prizes, league names, weights and rules are kept from the current data.js. To change them, edit the <code>config</code> section of data.js once (see README).</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">1</span>Load today's CSV</h2>
+    <p class="muted" style="margin-top:0">Columns needed (any order, header row required):
+      <code>affiliate_id</code> <code>net_deposits</code> <code>ftds</code> <code>active_clients</code> <code>spreadpay</code>.
+      An optional <code>league</code> column is allowed: rows for any other league are <b>left out</b>, so the other league's IBs never reach this page (<span id="leagueHint"></span>). Use raw figures for the competition window so far (USD for money).</p>
+    <div class="grid2">
+      <label class="drop" id="drop">
+        <input type="file" id="file" accept=".csv,text/csv" hidden>
+        <b>Drop CSV here or click to choose</b>
+        <span class="muted">Export from Power BI / your report as .csv</span>
+      </label>
+      <div>
+        <textarea id="paste" placeholder="…or paste the CSV here"></textarea>
+      </div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn btn-g" id="process">Calculate scores</button>
+      <button class="btn btn-o" id="template">Download CSV template</button>
+    </div>
+    <div id="msgs"></div>
+  </div>
+
+  <div class="card" id="previewCard" hidden>
+    <h2><span class="step">2</span>Check the preview</h2>
+    <p class="muted" style="margin-top:0">Raw figures are shown here for checking only. They are <b>not</b> written to data.js. Only points go public.</p>
+    <div class="tablewrap"><table id="ptable"></table></div>
+  </div>
+
+  <div class="card" id="exportCard" hidden>
+    <h2><span class="step">3</span>Generate data.js</h2>
+    <div class="row">
+      <label>Last updated (WAT) <input type="datetime-local" id="updated"></label>
+      <button class="btn btn-y" id="generate">Generate data.js</button>
+    </div>
+    <textarea id="out" readonly style="margin-top:12px;min-height:180px" placeholder="Generated file appears here"></textarea>
+    <div class="row" style="margin-top:10px">
+      <button class="btn btn-g" id="download" disabled>Download data.js</button>
+      <button class="btn btn-o" id="copy" disabled>Copy to clipboard</button>
+    </div>
+    <p class="note">Next: replace <code>data.js</code> in <b>this league's</b> GitHub repository with this file and commit. The site updates within a few minutes.</p>
+  </div>
+
+</div></main>
+
+<script src="data.js"></script>
+<script>
+(function(){
+  var CUR = window.LEADERBOARD;
+  var $ = function(id){return document.getElementById(id);};
+  var msgs = $('msgs');
+  if(!CUR || !CUR.config){ msgs.innerHTML='<div class="msg err">data.js could not be loaded. Keep admin.html in the same folder as data.js.</div>'; return; }
+  var C = CUR.config, LG = C.league, W = C.weights;
+  var esc = function(s){ return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); };
+  var money = function(n){ return '$'+Number(n).toLocaleString('en-US',{maximumFractionDigits:2}); };
+  document.title = 'Admin · '+LG.name; $('adminTitle').textContent = LG.name+' · daily data generator';
+  var accepted = [LG.id, LG.name, LG.short, LG.letter, LG.letter ? 'league '+LG.letter : ''].filter(Boolean).map(function(x){return String(x).toLowerCase();});
+
+  $('config').innerHTML = [
+    ['League', LG.name],
+    ['Opens', new Date(C.startDate).toLocaleString('en-GB',{timeZone:'Africa/Lagos',dateStyle:'medium',timeStyle:'short'})],
+    ['Closes', new Date(C.endDate).toLocaleString('en-GB',{timeZone:'Africa/Lagos',dateStyle:'medium',timeStyle:'short'})],
+    ['Prizes', LG.prizes.map(money).join(' / ')],
+    ['Weights', 'ND '+W.nd+' · FTD '+W.ftd+' · AC '+W.ac+' · SP '+W.sp],
+    ['Current data', CUR.demo ? 'Sample data (demo)' : 'Live · '+(CUR.lastUpdated||'–')],
+    ['IBs on the board now', (CUR.standings||[]).length]
+  ].map(function(x){return '<div><span class="muted">'+esc(x[0])+'</span><b>'+esc(x[1])+'</b></div>';}).join('');
+  $('leagueHint').innerHTML = 'this page keeps '+accepted.map(function(a){return '<code>'+esc(a)+'</code>';}).join(', ');
+
+  (function(){ var p=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Lagos',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date());
+    var g=function(t){return p.filter(function(x){return x.type===t;})[0].value;}; $('updated').value=g('year')+'-'+g('month')+'-'+g('day')+'T'+(g('hour')==='24'?'00':g('hour'))+':'+g('minute'); })();
+
+  function parseCSV(text){
+    text = text.replace(/^﻿/,'');
+    var first=text.split('\n')[0], delim = first.split(';').length > first.split(',').length ? ';' : ',';
+    var rows=[], row=[], f='', q=false;
+    for(var i=0;i<text.length;i++){
+      var c=text[i];
+      if(q){ if(c==='"'){ if(text[i+1]==='"'){f+='"';i++;} else q=false; } else f+=c; }
+      else if(c==='"') q=true;
+      else if(c===delim){ row.push(f); f=''; }
+      else if(c==='\n'||c==='\r'){ if(c==='\r'&&text[i+1]==='\n') i++; row.push(f); rows.push(row); row=[]; f=''; }
+      else f+=c;
+    }
+    if(f!==''||row.length){ row.push(f); rows.push(row); }
+    return rows.filter(function(r){return r.some(function(x){return x.trim()!=='';});});
+  }
+  var ALIAS = {
+    affiliate_id:['affiliate_id','affiliateid','affiliate id','aff id','aff_id','partner id','partner_id','partnerid','id','uf_ipartner'],
+    net_deposits:['net_deposits','net deposits','netdep','net.deposits','net deposit','nd'],
+    ftds:['ftds','ftd','first time deposits','first-time deposits'],
+    active_clients:['active_clients','active clients','activeclients','ac'],
+    spreadpay:['spreadpay','spread pay','ib com total','ib commission','ib_commission','sp']
+  };
+  function num(s){ if(s==null) return NaN; s=String(s).trim(); if(s==='') return 0; var neg=/^\(.*\)$/.test(s)||/^-/.test(s.replace(/[$\s]/g,'')); s=s.replace(/[()$\s,]/g,'').replace(/^-/,''); var n=parseFloat(s); return isNaN(n)?NaN:(neg?-n:n); }
+
+  var result=null;
+  function process(text){
+    msgs.innerHTML=''; $('previewCard').hidden=true; $('exportCard').hidden=true; $('out').value=''; $('download').disabled=$('copy').disabled=true;
+    var rows=parseCSV(text||''), errs=[], warns=[];
+    if(rows.length<2){ show([['err','The CSV is empty or has no data rows.']]); return; }
+    var head=rows[0].map(function(h){return h.trim().toLowerCase();}), idx={};
+    Object.keys(ALIAS).forEach(function(k){ var j=head.findIndex(function(h){return ALIAS[k].indexOf(h)>-1;}); idx[k]=j; if(j<0) errs.push('Missing column: '+k); });
+    var lgCol=head.findIndex(function(h){return ['league','division','group'].indexOf(h)>-1;});
+    if(errs.length){ show([['err','Fix the header row:',errs]]); return; }
+    var arr=[], seen={}, skipped=0;
+    rows.slice(1).forEach(function(r,i){
+      var line=i+2, id=(r[idx.affiliate_id]||'').trim();
+      if(lgCol>-1 && accepted.indexOf(String(r[lgCol]||'').trim().toLowerCase())<0){ skipped++; return; }
+      if(!id){ errs.push('Row '+line+': no affiliate_id'); return; }
+      if(seen[id]){ errs.push('Row '+line+': affiliate_id '+id+' appears more than once (also row '+seen[id]+')'); return; }
+      seen[id]=line;
+      var v={id:id, nd:num(r[idx.net_deposits]), ftd:num(r[idx.ftds]), ac:num(r[idx.active_clients]), sp:num(r[idx.spreadpay])};
+      ['nd','ftd','ac','sp'].forEach(function(k){ if(isNaN(v[k])) errs.push('Row '+line+' ('+id+'): '+k+' is not a number'); });
+      if(v.ftd<0||v.ac<0||v.sp<0) warns.push(id+': negative FTDs, active clients or SpreadPay were treated as 0');
+      arr.push(v);
+    });
+    if(errs.length){ show([['err',errs.length+' problem(s) found. Nothing was calculated.',errs.slice(0,30).concat(errs.length>30?['…and '+(errs.length-30)+' more']:[])]]); return; }
+    if(!arr.length){ show([['err','No rows for the '+LG.name+' were found. Check the league column.']]); return; }
+    if(skipped) warns.push(skipped+' row(s) belong to another league and were left out of this page.');
+    var mx={};
+    ['nd','ftd','ac','sp'].forEach(function(k){ mx[k]=Math.max.apply(null,[0].concat(arr.map(function(x){return Math.max(0,x[k]);}))); });
+    arr.forEach(function(x){ x.p={}; var t=0; ['nd','ftd','ac','sp'].forEach(function(k){ var p=mx[k]>0? Math.max(0,x[k])/mx[k]*W[k] : 0; x.p[k]=p; t+=p; }); x.total=t; });
+    arr.sort(function(a,b){ return (b.total-a.total)||(b.sp-a.sp)||(b.ftd-a.ftd)||(b.nd-a.nd)||String(a.id).localeCompare(String(b.id)); });
+    arr.forEach(function(x,i){ x.rank=i+1; });
+    var t=arr.slice(0,4); if(t.length===4 && Math.abs(t[2].total-t[3].total)<1e-9 && t[2].sp===t[3].sp && t[2].ftd===t[3].ftd && t[2].nd===t[3].nd) warns.push('3rd and 4th place are fully tied. Check manually.');
+    result=arr;
+    show([['ok','Scores calculated for '+arr.length+' IBs in the '+LG.name+'.']].concat(warns.length?[['warn','Please check:',warns]]:[]));
+    $('previewCard').hidden=false; $('exportCard').hidden=false; renderTable();
+  }
+  function show(list){ msgs.innerHTML=list.map(function(m){ return '<div class="msg '+m[0]+'">'+esc(m[1])+(m[2]?'<ul>'+m[2].map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>':'')+'</div>'; }).join(''); }
+  function renderTable(){
+    var f=function(n){return n.toFixed(2);};
+    var h='<thead><tr><th>Rank</th><th>Affiliate ID</th><th>Net deposits</th><th>FTDs</th><th>Active clients</th><th>SpreadPay</th><th>ND pts</th><th>FTD pts</th><th>AC pts</th><th>SP pts</th><th>Total</th></tr></thead><tbody>';
+    result.forEach(function(x){
+      h+='<tr class="'+(x.rank<=3?'top':'')+(x.rank===4?' div':'')+'"><td>'+x.rank+'</td><td>'+esc(x.id)+'</td><td>'+money(x.nd)+'</td><td>'+x.ftd+'</td><td>'+x.ac+'</td><td>'+money(x.sp)+'</td>'+
+        '<td class="pts">'+f(x.p.nd)+'</td><td class="pts">'+f(x.p.ftd)+'</td><td class="pts">'+f(x.p.ac)+'</td><td class="pts">'+f(x.p.sp)+'</td><td class="tot">'+f(x.total)+'</td></tr>';
+    });
+    $('ptable').innerHTML=h+'</tbody>';
+  }
+
+  $('generate').onclick=function(){
+    if(!result) return;
+    var v=$('updated').value; if(!v){ alert('Set the "Last updated" time first.'); return; }
+    var r2=function(n){return Math.round(n*100)/100;};
+    var standings=result.map(function(x){ return {rank:x.rank,id:x.id,nd:r2(x.p.nd),ftd:r2(x.p.ftd),ac:r2(x.p.ac),sp:r2(x.p.sp),total:r2(x.total)}; });
+    var out={demo:false,lastUpdated:v+':00+01:00',config:C,standings:standings};
+    var header='/* =====================================================================\n   data.js  —  West Africa IB Champions League · '+LG.name+'\n   Generated by admin.html on '+new Date().toISOString()+'\n   Replace this file in the repository each day and commit it.\n   It holds KPI POINTS only (never raw dollar amounts or client data).\n   ===================================================================== */\n';
+    $('out').value=header+'window.LEADERBOARD = '+JSON.stringify(out,null,1)+';\n';
+    $('download').disabled=$('copy').disabled=false;
+  };
+  $('download').onclick=function(){ var b=new Blob([$('out').value],{type:'text/javascript'}); var a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='data.js'; document.body.appendChild(a); a.click(); a.remove(); };
+  $('copy').onclick=function(){ var t=$('out'); t.select(); (navigator.clipboard? navigator.clipboard.writeText(t.value):Promise.reject()).then(function(){ $('copy').textContent='Copied ✓'; },function(){ document.execCommand('copy'); $('copy').textContent='Copied ✓'; }); setTimeout(function(){$('copy').textContent='Copy to clipboard';},2000); };
+
+  $('template').onclick=function(){
+    var csv='affiliate_id,net_deposits,ftds,active_clients,spreadpay\n123456,2500.50,6,14,320.75\n234567,150,1,2,12.4\n';
+    var b=new Blob([csv],{type:'text/csv'}); var a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=LG.id+'_template.csv'; document.body.appendChild(a); a.click(); a.remove();
+  };
+  var drop=$('drop'), file=$('file');
+  function readFile(f){ var rd=new FileReader(); rd.onload=function(){ $('paste').value=rd.result; process(rd.result); }; rd.readAsText(f); }
+  file.onchange=function(){ if(file.files[0]) readFile(file.files[0]); };
+  ['dragenter','dragover'].forEach(function(e){ drop.addEventListener(e,function(ev){ev.preventDefault();drop.classList.add('over');}); });
+  ['dragleave','drop'].forEach(function(e){ drop.addEventListener(e,function(ev){ev.preventDefault();drop.classList.remove('over');}); });
+  drop.addEventListener('drop',function(ev){ var f=ev.dataTransfer.files[0]; if(f) readFile(f); });
+  $('process').onclick=function(){ process($('paste').value); };
+})();
+</script>
+</body>
+</html>
