@@ -60,7 +60,7 @@
 <body>
 <div class="ribbon"></div>
 <header><div class="wrap">
-  <div><h1 id="adminTitle">Daily data generator</h1><p>West Africa IB Champions League · admin only. Your CSV never leaves this browser.</p></div>
+  <div><h1 id="adminTitle">Daily data generator</h1><p>West Africa – Festive Season Tournament · admin only. Your CSV never leaves this browser.</p></div>
   <a href="index.html" target="_blank">Open public leaderboard ↗</a>
 </div></header>
 
@@ -76,7 +76,7 @@
     <h2><span class="step">1</span>Load today's CSV</h2>
     <p class="muted" style="margin-top:0">Columns needed (any order, header row required):
       <code>affiliate_id</code> <code>net_deposits</code> <code>ftds</code> <code>active_clients</code> <code>spreadpay</code>.
-      An optional <code>league</code> column is allowed: rows for any other league are <b>left out</b>, so the other league's IBs never reach this page (<span id="leagueHint"></span>). Use raw figures for the competition window so far (USD for money).</p>
+      An optional <code>league</code> column is allowed: rows for any other league are <b>left out</b>, so the other league's IBs never reach this page (<span id="leagueHint"></span>). Use raw figures for the competition window so far (USD for money, <b>qualified</b> FTDs only). Raw figures are also used to check the prize minimum.</p>
     <div class="grid2">
       <label class="drop" id="drop">
         <input type="file" id="file" accept=".csv,text/csv" hidden>
@@ -134,6 +134,7 @@
     ['Opens', new Date(C.startDate).toLocaleString('en-GB',{timeZone:'Africa/Lagos',dateStyle:'medium',timeStyle:'short'})],
     ['Closes', new Date(C.endDate).toLocaleString('en-GB',{timeZone:'Africa/Lagos',dateStyle:'medium',timeStyle:'short'})],
     ['Prizes', LG.prizes.map(money).join(' / ')],
+    ['Minimum to win', LG.minimum ? LG.minimum.text : 'None'],
     ['Weights', 'ND '+W.nd+' · FTD '+W.ftd+' · AC '+W.ac+' · SP '+W.sp],
     ['Current data', CUR.demo ? 'Sample data (demo)' : 'Live · '+(CUR.lastUpdated||'–')],
     ['IBs on the board now', (CUR.standings||[]).length]
@@ -196,6 +197,17 @@
     arr.forEach(function(x){ x.p={}; var t=0; ['nd','ftd','ac','sp'].forEach(function(k){ var p=mx[k]>0? Math.max(0,x[k])/mx[k]*W[k] : 0; x.p[k]=p; t+=p; }); x.total=t; });
     arr.sort(function(a,b){ return (b.total-a.total)||(b.sp-a.sp)||(b.ftd-a.ftd)||(b.nd-a.nd)||String(a.id).localeCompare(String(b.id)); });
     arr.forEach(function(x,i){ x.rank=i+1; });
+    var M=LG.minimum;
+    arr.forEach(function(x){
+      if(!M){ x.q=true; return; }
+      var ok=Object.keys(M.required||{}).every(function(k){ return x[k] >= M.required[k]; });
+      var any=M.anyOf||{}, hit=Object.keys(any).filter(function(k){ return x[k] >= any[k]; }).length;
+      x.q = ok && hit >= (M.anyOfCount||0);
+    });
+    var pi=0; arr.forEach(function(x){ x.prize=null; if(x.q && pi<LG.prizes.length){ x.prize=LG.prizes[pi++]; } });
+    var nq=arr.filter(function(x){return x.q;}).length;
+    if(M && pi<LG.prizes.length) warns.push('Only '+nq+' IB(s) meet the prize minimum, so '+(LG.prizes.length-pi)+' prize(s) would currently go unpaid.');
+    arr.slice(0,3).forEach(function(x){ if(!x.q) warns.push('Rank '+x.rank+' ('+x.id+') does not meet the prize minimum. The prize passes to the next qualified IB.'); });
     var t=arr.slice(0,4); if(t.length===4 && Math.abs(t[2].total-t[3].total)<1e-9 && t[2].sp===t[3].sp && t[2].ftd===t[3].ftd && t[2].nd===t[3].nd) warns.push('3rd and 4th place are fully tied. Check manually.');
     result=arr;
     show([['ok','Scores calculated for '+arr.length+' IBs in the '+LG.name+'.']].concat(warns.length?[['warn','Please check:',warns]]:[]));
@@ -204,10 +216,10 @@
   function show(list){ msgs.innerHTML=list.map(function(m){ return '<div class="msg '+m[0]+'">'+esc(m[1])+(m[2]?'<ul>'+m[2].map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>':'')+'</div>'; }).join(''); }
   function renderTable(){
     var f=function(n){return n.toFixed(2);};
-    var h='<thead><tr><th>Rank</th><th>Affiliate ID</th><th>Net deposits</th><th>FTDs</th><th>Active clients</th><th>SpreadPay</th><th>ND pts</th><th>FTD pts</th><th>AC pts</th><th>SP pts</th><th>Total</th></tr></thead><tbody>';
+    var h='<thead><tr><th>Rank</th><th>Affiliate ID</th><th>Net deposits</th><th>FTDs</th><th>Active clients</th><th>SpreadPay</th><th>ND pts</th><th>FTD pts</th><th>AC pts</th><th>SP pts</th><th>Total</th><th>Min met</th><th>Prize</th></tr></thead><tbody>';
     result.forEach(function(x){
       h+='<tr class="'+(x.rank<=3?'top':'')+(x.rank===4?' div':'')+'"><td>'+x.rank+'</td><td>'+esc(x.id)+'</td><td>'+money(x.nd)+'</td><td>'+x.ftd+'</td><td>'+x.ac+'</td><td>'+money(x.sp)+'</td>'+
-        '<td class="pts">'+f(x.p.nd)+'</td><td class="pts">'+f(x.p.ftd)+'</td><td class="pts">'+f(x.p.ac)+'</td><td class="pts">'+f(x.p.sp)+'</td><td class="tot">'+f(x.total)+'</td></tr>';
+        '<td class="pts">'+f(x.p.nd)+'</td><td class="pts">'+f(x.p.ftd)+'</td><td class="pts">'+f(x.p.ac)+'</td><td class="pts">'+f(x.p.sp)+'</td><td class="tot">'+f(x.total)+'</td><td>'+(x.q?'✓':'–')+'</td><td>'+(x.prize?money(x.prize):'')+'</td></tr>';
     });
     $('ptable').innerHTML=h+'</tbody>';
   }
@@ -216,9 +228,9 @@
     if(!result) return;
     var v=$('updated').value; if(!v){ alert('Set the "Last updated" time first.'); return; }
     var r2=function(n){return Math.round(n*100)/100;};
-    var standings=result.map(function(x){ return {rank:x.rank,id:x.id,nd:r2(x.p.nd),ftd:r2(x.p.ftd),ac:r2(x.p.ac),sp:r2(x.p.sp),total:r2(x.total)}; });
+    var standings=result.map(function(x){ return {rank:x.rank,id:x.id,nd:r2(x.p.nd),ftd:r2(x.p.ftd),ac:r2(x.p.ac),sp:r2(x.p.sp),total:r2(x.total),q:x.q,prize:x.prize}; });
     var out={demo:false,lastUpdated:v+':00+01:00',config:C,standings:standings};
-    var header='/* =====================================================================\n   data.js  —  West Africa IB Champions League · '+LG.name+'\n   Generated by admin.html on '+new Date().toISOString()+'\n   Replace this file in the repository each day and commit it.\n   It holds KPI POINTS only (never raw dollar amounts or client data).\n   ===================================================================== */\n';
+    var header='/* =====================================================================\n   data.js  —  West Africa – Festive Season Tournament · '+LG.name+'\n   Generated by admin.html on '+new Date().toISOString()+'\n   Replace this file in the repository each day and commit it.\n   It holds KPI POINTS only (never raw dollar amounts or client data).\n   ===================================================================== */\n';
     $('out').value=header+'window.LEADERBOARD = '+JSON.stringify(out,null,1)+';\n';
     $('download').disabled=$('copy').disabled=false;
   };
