@@ -14,7 +14,12 @@ This is the public leaderboard for the **Rising Stars League** (League B, for em
 | `index.html` | Rising Stars League partners | The public page: description, countdown, prizes, scoring, rules, key dates and the leaderboard. |
 | `data.js` | You, daily | Holds all the figures for this league. **This is the only file you change each day.** |
 | `admin.html` | You | Previews the CSV and generates the new `data.js` for this league. |
+| `terms.html` | Partners | The Terms & Conditions for this league, linked from the leaderboard. Use its direct link in emails. |
 | `README.md` | You | These instructions. |
+
+## Link for emails
+
+The Terms & Conditions page is at `https://<org>.github.io/<repo>/terms.html`. Use this as the direct link in partner emails. It only changes if the rules change, so it doesn't need a daily update.
 
 ## Daily update (about 5 minutes, before 12:00 WAT)
 
@@ -58,8 +63,8 @@ This is the public leaderboard for the **Rising Stars League** (League B, for em
 4. **Check the settings** in the `config` section of `data.js`. `admin.html` keeps them in every new `data.js`, so you only edit them once:
    - `startDate` / `endDate`: the countdown uses these.
    - `league`: name, tagline, intro text, prizes, prize `minimum` and colour theme (`green` or `red`).
-   - `about`, `rules`, `keyDates`: the text in the dropdown sections. The Active Clients rule still says **"TBC lots on Indices"**, so replace TBC with the confirmed figure.
-5. **Remove the sample data.** `data.js` ships with sample IDs (`DEMO-R001` and so on) and a red "Preview" banner. Your first generated `data.js` replaces them. To launch with an empty board, set `"demo": false` and `"standings": []`.
+   - `about`, `rules`, `keyDates`: the text in the dropdown sections.
+5. **Launch state.** `data.js` starts empty: no sample data and no standings. Until your first update on 16 Dec, the page shows "The leaderboard isn't live yet". The first `data.js` you generate in `admin.html` fills the board.
 
 ## Ownership
 
