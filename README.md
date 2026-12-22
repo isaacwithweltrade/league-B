@@ -37,6 +37,19 @@ The Terms & Conditions page is at `https://<org>.github.io/<repo>/terms.html`. U
 5. **Replace `data.js` in this league's repository** and commit. Make sure you're in the right repository: the file header and the admin page title both name the league.
 6. Wait about 1–3 minutes, then hard-refresh the public page (Ctrl/Cmd + Shift + R).
 
+## Christmas Week Booster (21–27 Dec 2026)
+
+While a booster is running, add two more columns to the CSV, with figures for the **booster window only**, not since 15 Dec:
+
+```
+affiliate_id,league,net_deposits,ftds,active_clients,spreadpay,booster_ftds,booster_net_deposits
+```
+
+- `booster_ftds` = qualified FTDs made inside the booster window. `booster_net_deposits` = net deposits inside the window (USD).
+- `admin.html` scores the booster separately (qualified FTDs 60 points, net deposits 40 points, compared with the best in the league), checks the booster minimum and assigns the booster prizes ($150 / $100). The public page then shows the booster panel and an "Xmas Booster" column.
+- If the booster columns are missing, the main leaderboard still updates and the booster panel shows "First booster update …".
+- The booster settings (dates, prizes, minimum) are in `config.league.booster` in `data.js`.
+
 ### How scores are calculated (done automatically)
 
 - `KPI points = (IB result ÷ best result in the Rising Stars League) × weight`

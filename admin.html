@@ -76,7 +76,7 @@
     <h2><span class="step">1</span>Load today's CSV</h2>
     <p class="muted" style="margin-top:0">Columns needed (any order, header row required):
       <code>affiliate_id</code> <code>net_deposits</code> <code>ftds</code> <code>active_clients</code> <code>spreadpay</code>.
-      An optional <code>league</code> column is allowed: rows for any other league are <b>left out</b>, so the other league's IBs never reach this page (<span id="leagueHint"></span>). Use raw figures for the competition window so far (USD for money, <b>qualified</b> FTDs only). Raw figures are also used to check the prize minimum.</p>
+      An optional <code>league</code> column is allowed: rows for any other league are <b>left out</b>, so the other league's IBs never reach this page (<span id="leagueHint"></span>). Use raw figures for the competition window so far (USD for money, <b>qualified</b> FTDs only). Raw figures are also used to check the prize minimum. During a booster, add <code>booster_ftds</code> and <code>booster_net_deposits</code> (booster-window figures only).</p>
     <div class="grid2">
       <label class="drop" id="drop">
         <input type="file" id="file" accept=".csv,text/csv" hidden>
@@ -135,6 +135,7 @@
     ['Closes', new Date(C.endDate).toLocaleString('en-GB',{timeZone:'Africa/Lagos',dateStyle:'medium',timeStyle:'short'})],
     ['Prizes', LG.prizes.map(money).join(' / ')],
     ['Minimum to win', LG.minimum ? LG.minimum.text : 'None'],
+    ['Booster', LG.booster ? LG.booster.name+' · '+LG.booster.prizes.map(money).join(' / ')+' · min: '+LG.booster.minimum.text : 'None'],
     ['Weights', 'ND '+W.nd+' · FTD '+W.ftd+' · AC '+W.ac+' · SP '+W.sp],
     ['Current data', CUR.demo ? 'Sample data (demo)' : 'Live · '+(CUR.lastUpdated||'–')],
     ['IBs on the board now', (CUR.standings||[]).length]
@@ -166,18 +167,22 @@
     active_clients:['active_clients','active clients','activeclients','ac'],
     spreadpay:['spreadpay','spread pay','ib com total','ib commission','ib_commission','sp']
   };
+  var BALIAS = { booster_ftds:['booster_ftds','booster ftds','xmas_ftds'], booster_net_deposits:['booster_net_deposits','booster net deposits','xmas_net_deposits'] };
   function num(s){ if(s==null) return NaN; s=String(s).trim(); if(s==='') return 0; var neg=/^\(.*\)$/.test(s)||/^-/.test(s.replace(/[$\s]/g,'')); s=s.replace(/[()$\s,]/g,'').replace(/^-/,''); var n=parseFloat(s); return isNaN(n)?NaN:(neg?-n:n); }
 
   /* Ineligible partners: always removed before scoring, in every league. */
   var EXCLUDED = ['115193'];
 
-  var result=null;
+  var result=null, result_hasb=false;
   function process(text){
     msgs.innerHTML=''; $('previewCard').hidden=true; $('exportCard').hidden=true; $('out').value=''; $('download').disabled=$('copy').disabled=true;
     var rows=parseCSV(text||''), errs=[], warns=[];
     if(rows.length<2){ show([['err','The CSV is empty or has no data rows.']]); return; }
     var head=rows[0].map(function(h){return h.trim().toLowerCase();}), idx={};
     Object.keys(ALIAS).forEach(function(k){ var j=head.findIndex(function(h){return ALIAS[k].indexOf(h)>-1;}); idx[k]=j; if(j<0) errs.push('Missing column: '+k); });
+    var bIdx={}; Object.keys(BALIAS).forEach(function(k){ bIdx[k]=head.findIndex(function(h){return BALIAS[k].indexOf(h)>-1;}); });
+    var HASB = !!LG.booster && bIdx.booster_ftds>-1 && bIdx.booster_net_deposits>-1;
+    if(LG.booster && (bIdx.booster_ftds>-1) !== (bIdx.booster_net_deposits>-1)) errs.push('Booster needs both booster_ftds and booster_net_deposits columns');
     var lgCol=head.findIndex(function(h){return ['league','division','group'].indexOf(h)>-1;});
     if(errs.length){ show([['err','Fix the header row:',errs]]); return; }
     var arr=[], seen={}, skipped=0, excluded=0;
@@ -189,6 +194,7 @@
       if(seen[id]){ errs.push('Row '+line+': affiliate_id '+id+' appears more than once (also row '+seen[id]+')'); return; }
       seen[id]=line;
       var v={id:id, nd:num(r[idx.net_deposits]), ftd:num(r[idx.ftds]), ac:num(r[idx.active_clients]), sp:num(r[idx.spreadpay])};
+      if(HASB){ v.bftd=num(r[bIdx.booster_ftds]); v.bnd=num(r[bIdx.booster_net_deposits]); if(isNaN(v.bftd)||isNaN(v.bnd)) errs.push('Row '+line+' ('+id+'): booster figures are not numbers'); }
       ['nd','ftd','ac','sp'].forEach(function(k){ if(isNaN(v[k])) errs.push('Row '+line+' ('+id+'): '+k+' is not a number'); });
       if(v.ftd<0||v.ac<0||v.sp<0) warns.push(id+': negative FTDs, active clients or SpreadPay were treated as 0');
       arr.push(v);
@@ -210,6 +216,17 @@
       x.q = ok && hit >= (M.anyOfCount||0);
     });
     var pi=0; arr.forEach(function(x){ x.prize=null; if(x.q && pi<LG.prizes.length){ x.prize=LG.prizes[pi++]; } });
+    if(HASB){
+      var BO=LG.booster, bw=BO.weights, mf=Math.max.apply(null,[0].concat(arr.map(function(x){return Math.max(0,x.bftd);}))), mn=Math.max.apply(null,[0].concat(arr.map(function(x){return Math.max(0,x.bnd);})));
+      arr.forEach(function(x){ x.bpf = mf>0? Math.max(0,x.bftd)/mf*bw.ftd : 0; x.bpn = mn>0? Math.max(0,x.bnd)/mn*bw.nd : 0; x.bp = x.bpf + x.bpn;
+        x.bq = Object.keys(BO.minimum.required).every(function(k){ return (k==='ftd'?x.bftd:x.bnd) >= BO.minimum.required[k]; }); });
+      var bs = arr.slice().sort(function(a,b){ return (b.bp-a.bp)||(b.bftd-a.bftd)||(b.bnd-a.bnd)||String(a.id).localeCompare(String(b.id)); });
+      bs.forEach(function(x,i){ x.br=i+1; });
+      var bi=0; bs.forEach(function(x){ x.bprize=null; if(x.bq && x.bp>0 && bi<BO.prizes.length) x.bprize=BO.prizes[bi++]; });
+      var bnq=bs.filter(function(x){return x.bq;}).length;
+      if(bi<BO.prizes.length) warns.push('Booster: only '+bnq+' IB(s) meet the booster minimum, so '+(BO.prizes.length-bi)+' booster prize(s) would currently go unpaid.');
+    } else if(LG.booster) warns.push('No booster columns in this CSV, so the booster ranking was not updated.');
+    result_hasb = HASB;
     var nq=arr.filter(function(x){return x.q;}).length;
     if(M && pi<LG.prizes.length) warns.push('Only '+nq+' IB(s) meet the prize minimum, so '+(LG.prizes.length-pi)+' prize(s) would currently go unpaid.');
     arr.slice(0,3).forEach(function(x){ if(!x.q) warns.push('Rank '+x.rank+' ('+x.id+') does not meet the prize minimum. The prize passes to the next qualified IB.'); });
@@ -221,10 +238,10 @@
   function show(list){ msgs.innerHTML=list.map(function(m){ return '<div class="msg '+m[0]+'">'+esc(m[1])+(m[2]?'<ul>'+m[2].map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>':'')+'</div>'; }).join(''); }
   function renderTable(){
     var f=function(n){return n.toFixed(2);};
-    var h='<thead><tr><th>Rank</th><th>Affiliate ID</th><th>Net deposits</th><th>FTDs</th><th>Active clients</th><th>SpreadPay</th><th>ND pts</th><th>FTD pts</th><th>AC pts</th><th>SP pts</th><th>Total</th><th>Min met</th><th>Prize</th></tr></thead><tbody>';
+    var h='<thead><tr><th>Rank</th><th>Affiliate ID</th><th>Net deposits</th><th>FTDs</th><th>Active clients</th><th>SpreadPay</th><th>ND pts</th><th>FTD pts</th><th>AC pts</th><th>SP pts</th><th>Total</th><th>Min met</th><th>Prize</th>'+(result_hasb?'<th>Bst FTDs</th><th>Bst ND</th><th>Bst pts</th><th>Bst rank</th><th>Bst min</th><th>Bst prize</th>':'')+'</tr></thead><tbody>';
     result.forEach(function(x){
       h+='<tr class="'+(x.rank<=3?'top':'')+(x.rank===4?' div':'')+'"><td>'+x.rank+'</td><td>'+esc(x.id)+'</td><td>'+money(x.nd)+'</td><td>'+x.ftd+'</td><td>'+x.ac+'</td><td>'+money(x.sp)+'</td>'+
-        '<td class="pts">'+f(x.p.nd)+'</td><td class="pts">'+f(x.p.ftd)+'</td><td class="pts">'+f(x.p.ac)+'</td><td class="pts">'+f(x.p.sp)+'</td><td class="tot">'+f(x.total)+'</td><td>'+(x.q?'✓':'–')+'</td><td>'+(x.prize?money(x.prize):'')+'</td></tr>';
+        '<td class="pts">'+f(x.p.nd)+'</td><td class="pts">'+f(x.p.ftd)+'</td><td class="pts">'+f(x.p.ac)+'</td><td class="pts">'+f(x.p.sp)+'</td><td class="tot">'+f(x.total)+'</td><td>'+(x.q?'✓':'–')+'</td><td>'+(x.prize?money(x.prize):'')+'</td>'+(result_hasb?'<td>'+x.bftd+'</td><td>'+money(x.bnd)+'</td><td class="pts">'+f(x.bp)+'</td><td>'+x.br+'</td><td>'+(x.bq?'✓':'–')+'</td><td>'+(x.bprize?money(x.bprize):'')+'</td>':'')+'</tr>';
     });
     $('ptable').innerHTML=h+'</tbody>';
   }
@@ -233,7 +250,7 @@
     if(!result) return;
     var v=$('updated').value; if(!v){ alert('Set the "Last updated" time first.'); return; }
     var r2=function(n){return Math.round(n*100)/100;};
-    var standings=result.map(function(x){ return {rank:x.rank,id:x.id,nd:r2(x.p.nd),ftd:r2(x.p.ftd),ac:r2(x.p.ac),sp:r2(x.p.sp),total:r2(x.total),q:x.q,prize:x.prize}; });
+    var standings=result.map(function(x){ var o={rank:x.rank,id:x.id,nd:r2(x.p.nd),ftd:r2(x.p.ftd),ac:r2(x.p.ac),sp:r2(x.p.sp),total:r2(x.total),q:x.q,prize:x.prize}; if(result_hasb){ o.bp=r2(x.bp); o.br=x.br; o.bq=x.bq; o.bprize=x.bprize; } return o; });
     var out={demo:false,lastUpdated:v+':00+01:00',config:C,standings:standings};
     var header='/* =====================================================================\n   data.js  —  West Africa – Festive Season Tournament · '+LG.name+'\n   Generated by admin.html on '+new Date().toISOString()+'\n   Replace this file in the repository each day and commit it.\n   It holds KPI POINTS only (never raw dollar amounts or client data).\n   ===================================================================== */\n';
     $('out').value=header+'window.LEADERBOARD = '+JSON.stringify(out,null,1)+';\n';

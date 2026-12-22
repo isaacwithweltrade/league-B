@@ -119,6 +119,39 @@
   .pod-note{padding:4px 24px 14px;text-align:center;font-size:13px;color:var(--muted)}
   .terms-link{font-weight:700;color:var(--accent);text-decoration:none}
   .terms-link:hover{text-decoration:underline}
+  .boost-note{margin-top:12px;display:flex;gap:14px;align-items:center;background:linear-gradient(110deg,#fff5f6,#fffbe6);border:1px solid #f3d6da;border-left:5px solid var(--red);border-radius:16px;padding:14px 20px;text-decoration:none;color:inherit}
+  .boost-note b{font-family:Outfit;font-size:16px} .boost-note span{font-size:13.5px;color:var(--muted)} .boost-note .go{margin-left:auto;font-weight:700;color:var(--red);white-space:nowrap}
+  .gift{width:42px;height:42px;border-radius:12px;background:var(--red);color:var(--gold);display:grid;place-items:center;flex-shrink:0}
+  .booster{position:relative;overflow:hidden;border-radius:26px;margin-bottom:28px;color:#fff;box-shadow:var(--shadow);
+    background:radial-gradient(600px 260px at 100% 0,rgba(252,209,22,.25),transparent 60%),linear-gradient(125deg,#5e0712,#a10e22 45%,#0b5a3a);scroll-margin-top:20px}
+  .booster::before{content:"";position:absolute;inset:0;opacity:.08;pointer-events:none;background-image:radial-gradient(#fff 1.2px,transparent 1.6px);background-size:22px 22px}
+  .bst-in{position:relative;padding:26px;display:grid;grid-template-columns:1.1fr 1fr;gap:26px}
+  .bst-kick{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);padding:5px 12px;border-radius:99px}
+  .bst-kick i{width:8px;height:8px;border-radius:50%;background:var(--gold);display:inline-block}
+  .bst-kick i.live{background:#36e39a}
+  .booster h3{font-size:30px;margin:12px 0 6px;line-height:1.1} .booster h3 span{color:var(--gold)}
+  .booster p{margin:0 0 14px;color:rgba(255,255,255,.85);font-size:15px}
+  .bst-prizes{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .bst-prizes div{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:10px 16px}
+  .bst-prizes small{display:block;font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:rgba(255,255,255,.75)}
+  .bst-prizes b{font-family:Outfit;font-size:26px;color:var(--gold)}
+  .bst-min{font-size:13.5px;color:rgba(255,255,255,.85)} .bst-min b{color:#fff}
+  .bst-board{background:#fff;color:var(--ink);border-radius:18px;padding:16px}
+  .bst-board .t{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);margin-bottom:8px}
+  .bst-board .t b{font-family:Outfit;font-size:16px;color:var(--ink)}
+  .bst-row{display:flex;align-items:center;gap:12px;padding:10px 4px;border-top:1px solid #eef2ee}
+  .bst-row:first-of-type{border-top:0}
+  .bst-row .medal{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-family:Outfit;font-weight:800;flex-shrink:0}
+  .bst-row .id{font-family:Outfit;font-weight:700;font-size:16px;flex:1}
+  .bst-row .p{font-family:Outfit;font-weight:700;font-size:18px}
+  .bst-row .chip{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--red);color:#fff;white-space:nowrap}
+  .bst-row .chip.first{background:var(--gold);color:#3d040c}
+  .bst-row .chip.off{background:#eef1ee;color:#6b7a72;font-weight:600}
+  .bst-empty{padding:22px 6px;text-align:center;color:var(--muted);font-size:14.5px}
+  .bst-empty b{display:block;color:var(--ink);font-family:Outfit;font-size:17px;margin-bottom:4px}
+  .bcell{white-space:nowrap} .bcell b{font-family:Outfit} .bcell small{display:block;font-size:11px;color:var(--muted)}
+  th.bth{color:var(--red)}
+  @media (max-width:900px){ .bst-in{grid-template-columns:1fr} }
   section{padding:64px 0}
   .sec-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:26px;flex-wrap:wrap}
   .kicker{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
@@ -159,6 +192,43 @@
   .timeline li.next::before{border-color:var(--gold);background:var(--gold);box-shadow:0 0 0 5px rgba(252,209,22,.25)}
   .timeline .d{font-weight:700;font-family:Outfit;font-size:15px;color:var(--accent-deep)}
   .timeline .l{font-weight:600}.timeline .x{font-size:14px;color:var(--muted)}
+
+  /* christmas week booster */
+  var BO = LG.booster || null;
+  var HASB = !!BO && rows.some(function(r){ return typeof r.bp === 'number'; });
+  if(BO){
+    var bStart=new Date(BO.start), bEnd=new Date(BO.end), nowB=new Date();
+    var bState = nowB<bStart ? 'soon' : (nowB<=bEnd ? 'live' : 'closed');
+    var bLabel = bState==='soon' ? 'Opens '+fmtDate(BO.start) : (bState==='live' ? 'Live now · ends '+fmtDate(BO.end) : 'Closed · results being validated');
+    var bPool = sum(BO.prizes);
+    var bn=$('boostNote'); bn.hidden=false;
+    bn.innerHTML='<div class="gift"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M20 7h-2.2A3 3 0 0 0 12 3.8 3 3 0 0 0 6.2 7H4a1 1 0 0 0-1 1v3h18V8a1 1 0 0 0-1-1Zm-9 0H8.5A1.5 1.5 0 1 1 11 5.9V7Zm2 0V5.9A1.5 1.5 0 1 1 15.5 7H13ZM4 13v7a1 1 0 0 0 1 1h6v-8H4Zm9 8h6a1 1 0 0 0 1-1v-7h-7v8Z"/></svg></div><div><b>'+esc(BO.name)+': '+money(bPool)+' in extra prizes</b><br><span>'+fmtDate(BO.start,{year:undefined})+' – '+fmtDate(BO.end)+' · a separate ranking on new FTDs and net deposits · '+bLabel+'</span></div><span class="go">See booster →</span>';
+    $('boosterInfo').hidden=false;
+    $('boosterBody').innerHTML='<p>The <b>'+esc(BO.name)+'</b> is an extra competition inside the tournament, for activity between <b>'+fmtDate(BO.start)+'</b> and <b>'+fmtDate(BO.end)+'</b> (WAT). It has its own ranking and its own prizes. Your main tournament score, rank and prizes are not affected.</p>'+
+      '<div class="kpis"><div class="kpi"><div class="ring" style="--p:'+BO.weights.ftd+';--c:var(--red)"><b>'+BO.weights.ftd+'</b></div><div><h4>Qualified FTDs · '+BO.weights.ftd+' pts</h4><p>New clients making their first-ever deposit during the booster week.</p><small>Same qualifying rules as the main tournament ($50 minimum, KYC, closed trade, unique device and payment).</small></div></div>'+
+      '<div class="kpi"><div class="ring" style="--p:'+BO.weights.nd+';--c:var(--green)"><b>'+BO.weights.nd+'</b></div><div><h4>Net Deposits · '+BO.weights.nd+' pts</h4><p>Client deposits minus withdrawals during the booster week.</p><small>Negative net deposits score 0. Deposits must stay in the account for at least 7 days.</small></div></div></div>'+
+      '<div class="formula">Booster points = <code>(your booster-week result ÷ best booster-week result in the league) × weight</code></div>'+
+      '<p><b>Prizes:</b> '+BO.prizes.map(function(p,i){return ['1st','2nd','3rd'][i]+' '+money(p);}).join(', ')+'. <b>Minimum to win a booster prize:</b> '+esc(BO.minimum.text)+'. Prizes go, in ranking order, to the highest-ranked IBs who meet the minimum; if nobody qualifies, that prize is not paid.</p>'+
+      '<p><b>Ties:</b> more qualified FTDs in the week, then higher net deposits in the week. You can win a booster prize and a main tournament prize.</p>'+
+      '<p>The booster column on the leaderboard updates daily at '+esc(C.updateTime)+' from '+fmtDate(BO.firstUpdate)+'. Booster winners are validated and announced with the main results.</p>';
+    var bt = HASB ? rows.filter(function(r){return r.bp>0;}).sort(function(a,b){return a.br-b.br;}).slice(0,3) : [];
+    var bHTML = '<div class="bst-in"><div><span class="bst-kick"><i class="'+(bState==='live'?'live':'')+'"></i>'+esc(bLabel)+'</span>'+
+      '<h3>Christmas Week <span>Booster</span></h3><p>Extra prizes for the IBs who keep bringing in new funded clients over Christmas, '+fmtDate(BO.start,{year:undefined})+' – '+fmtDate(BO.end)+'. A separate ranking: your main score is not affected.</p>'+
+      '<div class="bst-prizes">'+BO.prizes.map(function(p,i){return '<div><small>'+['1st','2nd','3rd'][i]+' place</small><b>'+money(p)+'</b></div>';}).join('')+'</div>'+
+      '<div class="bst-min"><b>Minimum to win:</b> '+esc(BO.minimum.text)+'.</div></div><div class="bst-board"><div class="t"><b>Booster ranking</b><span>Qualified FTDs 60 · Net deposits 40</span></div>';
+    if(!bt.length){
+      bHTML += '<div class="bst-empty"><b>'+(bState==='soon'?'Starts '+fmtDate(BO.start):'First booster update '+fmtDate(BO.firstUpdate)+', '+esc(C.updateTime))+'</b>'+(bState==='closed'?'':'Booster standings appear here once the first update is in.')+'</div>';
+    } else {
+      bt.forEach(function(r,i){
+        bHTML += '<div class="bst-row"><span class="medal m'+(i+1)+'">'+r.br+'</span><span class="id">'+esc(r.id)+'</span><span class="p">'+pts(r.bp)+'</span>'+
+          (r.bprize?'<span class="chip'+(r.bprize===BO.prizes[0]?' first':'')+'">'+money(r.bprize)+'</span>':'<span class="chip off">Minimum not met yet</span>')+'</div>';
+      });
+      var extra = rows.filter(function(r){return r.bprize && r.br>3;});
+      extra.forEach(function(r){ bHTML += '<div class="bst-row"><span class="medal" style="background:#eef1ee">'+r.br+'</span><span class="id">'+esc(r.id)+'</span><span class="p">'+pts(r.bp)+'</span><span class="chip">'+money(r.bprize)+'</span></div>'; });
+      bHTML += '<div style="font-size:12.5px;color:var(--muted);margin-top:8px">Prizes go to the highest-ranked IBs who meet the minimum. Full booster points are in the leaderboard below.</div>';
+    }
+    $('booster').innerHTML = bHTML + '</div></div>'; $('booster').hidden=false;
+  }
 
   /* leaderboard */
   .board-sec{background:linear-gradient(180deg,var(--paper),#edf1ec)}
@@ -279,7 +349,7 @@
 </header>
 
 <main>
-  <div class="wrap"><div class="prize-strip" id="prizeStrip"></div><div class="min-note" id="minNote"></div></div>
+  <div class="wrap"><div class="prize-strip" id="prizeStrip"></div><div class="min-note" id="minNote"></div><a class="boost-note" id="boostNote" href="#booster" hidden></a></div>
 
   <section id="info">
     <div class="wrap">
@@ -300,6 +370,10 @@
           <summary><span class="sum-ico i-r">§</span><span class="sum-text"><b>Competition rules</b><span>Show the full rules</span></span><span class="chev"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
           <div class="panel-body"><ol class="rules" id="rulesList"></ol><p style="margin:18px 0 0"><a class="terms-link" href="terms.html">Read the full Terms &amp; Conditions →</a></p></div>
         </details>
+        <details class="panel" id="boosterInfo" hidden>
+          <summary><span class="sum-ico i-r">★</span><span class="sum-text"><b>Christmas Week Booster</b><span>Extra prizes for 21–27 Dec</span></span><span class="chev"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+          <div class="panel-body" id="boosterBody"></div>
+        </details>
         <details class="panel" id="dates">
           <summary><span class="sum-ico i-g">◷</span><span class="sum-text"><b>Key dates</b><span>From launch to prize payments</span></span><span class="chev"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
           <div class="panel-body"><ul class="timeline" id="timeline"></ul></div>
@@ -314,6 +388,7 @@
         <div><div class="kicker">Live standings</div><h2>Leaderboard</h2></div>
         <p id="updateNote"></p>
       </div>
+      <div class="booster" id="booster" hidden></div>
       <div class="board">
         <div class="board-head">
           <div class="bh-title"><div class="bh-ico" id="bhIco"></div><div><h3 id="bhName"></h3><span id="bhTag"></span></div></div>
@@ -422,6 +497,43 @@
   }
   tick(); setInterval(tick,1000);
 
+  /* christmas week booster */
+  var BO = LG.booster || null;
+  var HASB = !!BO && rows.some(function(r){ return typeof r.bp === 'number'; });
+  if(BO){
+    var bStart=new Date(BO.start), bEnd=new Date(BO.end), nowB=new Date();
+    var bState = nowB<bStart ? 'soon' : (nowB<=bEnd ? 'live' : 'closed');
+    var bLabel = bState==='soon' ? 'Opens '+fmtDate(BO.start) : (bState==='live' ? 'Live now · ends '+fmtDate(BO.end) : 'Closed · results being validated');
+    var bPool = sum(BO.prizes);
+    var bn=$('boostNote'); bn.hidden=false;
+    bn.innerHTML='<div class="gift"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M20 7h-2.2A3 3 0 0 0 12 3.8 3 3 0 0 0 6.2 7H4a1 1 0 0 0-1 1v3h18V8a1 1 0 0 0-1-1Zm-9 0H8.5A1.5 1.5 0 1 1 11 5.9V7Zm2 0V5.9A1.5 1.5 0 1 1 15.5 7H13ZM4 13v7a1 1 0 0 0 1 1h6v-8H4Zm9 8h6a1 1 0 0 0 1-1v-7h-7v8Z"/></svg></div><div><b>'+esc(BO.name)+': '+money(bPool)+' in extra prizes</b><br><span>'+fmtDate(BO.start,{year:undefined})+' – '+fmtDate(BO.end)+' · a separate ranking on new FTDs and net deposits · '+bLabel+'</span></div><span class="go">See booster →</span>';
+    $('boosterInfo').hidden=false;
+    $('boosterBody').innerHTML='<p>The <b>'+esc(BO.name)+'</b> is an extra competition inside the tournament, for activity between <b>'+fmtDate(BO.start)+'</b> and <b>'+fmtDate(BO.end)+'</b> (WAT). It has its own ranking and its own prizes. Your main tournament score, rank and prizes are not affected.</p>'+
+      '<div class="kpis"><div class="kpi"><div class="ring" style="--p:'+BO.weights.ftd+';--c:var(--red)"><b>'+BO.weights.ftd+'</b></div><div><h4>Qualified FTDs · '+BO.weights.ftd+' pts</h4><p>New clients making their first-ever deposit during the booster week.</p><small>Same qualifying rules as the main tournament ($50 minimum, KYC, closed trade, unique device and payment).</small></div></div>'+
+      '<div class="kpi"><div class="ring" style="--p:'+BO.weights.nd+';--c:var(--green)"><b>'+BO.weights.nd+'</b></div><div><h4>Net Deposits · '+BO.weights.nd+' pts</h4><p>Client deposits minus withdrawals during the booster week.</p><small>Negative net deposits score 0. Deposits must stay in the account for at least 7 days.</small></div></div></div>'+
+      '<div class="formula">Booster points = <code>(your booster-week result ÷ best booster-week result in the league) × weight</code></div>'+
+      '<p><b>Prizes:</b> '+BO.prizes.map(function(p,i){return ['1st','2nd','3rd'][i]+' '+money(p);}).join(', ')+'. <b>Minimum to win a booster prize:</b> '+esc(BO.minimum.text)+'. Prizes go, in ranking order, to the highest-ranked IBs who meet the minimum; if nobody qualifies, that prize is not paid.</p>'+
+      '<p><b>Ties:</b> more qualified FTDs in the week, then higher net deposits in the week. You can win a booster prize and a main tournament prize.</p>'+
+      '<p>The booster column on the leaderboard updates daily at '+esc(C.updateTime)+' from '+fmtDate(BO.firstUpdate)+'. Booster winners are validated and announced with the main results.</p>';
+    var bt = HASB ? rows.filter(function(r){return r.bp>0;}).sort(function(a,b){return a.br-b.br;}).slice(0,3) : [];
+    var bHTML = '<div class="bst-in"><div><span class="bst-kick"><i class="'+(bState==='live'?'live':'')+'"></i>'+esc(bLabel)+'</span>'+
+      '<h3>Christmas Week <span>Booster</span></h3><p>Extra prizes for the IBs who keep bringing in new funded clients over Christmas, '+fmtDate(BO.start,{year:undefined})+' – '+fmtDate(BO.end)+'. A separate ranking: your main score is not affected.</p>'+
+      '<div class="bst-prizes">'+BO.prizes.map(function(p,i){return '<div><small>'+['1st','2nd','3rd'][i]+' place</small><b>'+money(p)+'</b></div>';}).join('')+'</div>'+
+      '<div class="bst-min"><b>Minimum to win:</b> '+esc(BO.minimum.text)+'.</div></div><div class="bst-board"><div class="t"><b>Booster ranking</b><span>Qualified FTDs 60 · Net deposits 40</span></div>';
+    if(!bt.length){
+      bHTML += '<div class="bst-empty"><b>'+(bState==='soon'?'Starts '+fmtDate(BO.start):'First booster update '+fmtDate(BO.firstUpdate)+', '+esc(C.updateTime))+'</b>'+(bState==='closed'?'':'Booster standings appear here once the first update is in.')+'</div>';
+    } else {
+      bt.forEach(function(r,i){
+        bHTML += '<div class="bst-row"><span class="medal m'+(i+1)+'">'+r.br+'</span><span class="id">'+esc(r.id)+'</span><span class="p">'+pts(r.bp)+'</span>'+
+          (r.bprize?'<span class="chip'+(r.bprize===BO.prizes[0]?' first':'')+'">'+money(r.bprize)+'</span>':'<span class="chip off">Minimum not met yet</span>')+'</div>';
+      });
+      var extra = rows.filter(function(r){return r.bprize && r.br>3;});
+      extra.forEach(function(r){ bHTML += '<div class="bst-row"><span class="medal" style="background:#eef1ee">'+r.br+'</span><span class="id">'+esc(r.id)+'</span><span class="p">'+pts(r.bp)+'</span><span class="chip">'+money(r.bprize)+'</span></div>'; });
+      bHTML += '<div style="font-size:12.5px;color:var(--muted);margin-top:8px">Prizes go to the highest-ranked IBs who meet the minimum. Full booster points are in the leaderboard below.</div>';
+    }
+    $('booster').innerHTML = bHTML + '</div></div>'; $('booster').hidden=false;
+  }
+
   /* leaderboard */
   $('lastUpdated').textContent = D.lastUpdated ? new Date(D.lastUpdated).toLocaleString('en-GB',{timeZone:TZ,day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})+' WAT' : 'Not yet';
   $('boardCount').innerHTML = '<b>'+rows.length+'</b> IBs competing · Prize pool <b>'+money(sum(LG.prizes))+'</b>';
@@ -442,16 +554,17 @@
     var list = st.q ? rows.filter(function(r){return String(r.id).toLowerCase().indexOf(st.q)>-1;}) : rows;
     if(!list.length){ wrap.innerHTML='<div class="empty"><b>No match</b>No Affiliate ID matches “'+esc(st.q)+'”.</div>'; more.hidden=true; return; }
     var vis=list.slice(0,st.shown);
-    var h='<table><thead><tr><th>Rank</th><th>Affiliate ID</th><th class="col-kpi">Net Deposits<small>/ '+W.nd+'</small></th><th class="col-kpi">FTDs<small>/ '+W.ftd+'</small></th><th class="col-kpi">Active Clients<small>/ '+W.ac+'</small></th><th class="col-kpi">SpreadPay<small>/ '+W.sp+'</small></th><th>Total<small>/ 100</small></th></tr></thead><tbody>';
+    var h='<table><thead><tr><th>Rank</th><th>Affiliate ID</th><th class="col-kpi">Net Deposits<small>/ '+W.nd+'</small></th><th class="col-kpi">FTDs<small>/ '+W.ftd+'</small></th><th class="col-kpi">Active Clients<small>/ '+W.ac+'</small></th><th class="col-kpi">SpreadPay<small>/ '+W.sp+'</small></th><th>Total<small>/ 100</small></th>'+(HASB?'<th class="bth">Xmas Booster<small>/ 100</small></th>':'')+'</tr></thead><tbody>';
     vis.forEach(function(r,i){
       var prev=vis[i-1];
-      if(!st.q && prev && prev.rank<=3 && r.rank>3) h+='<tr class="divider"><td colspan="7"><div class="divline"><span>▲ Top 3</span></div></td></tr>';
+      if(!st.q && prev && prev.rank<=3 && r.rank>3) h+='<tr class="divider"><td colspan="'+(HASB?8:7)+'"><div class="divline"><span>▲ Top 3</span></div></td></tr>';
       var top3=r.rank<=3;
       h+='<tr class="'+(top3?'top r'+r.rank:'')+'"><td><span class="rank">'+r.rank+'</span></td><td class="idcell"><b>'+esc(r.id)+'</b>'+(r.prize?'<span class="prize-chip'+(r.prize===LG.prizes[0]?' first':'')+'">'+money(r.prize)+'</span>':'')+
         (MIN ? (r.q?'<span class="q yes">✓ Minimum met</span>':(top3?'<span class="q no">Minimum not met</span>':'')) : '')+
-        '<div class="kpi-mini">ND '+pts(r.nd)+' · FTD '+pts(r.ftd)+' · AC '+pts(r.ac)+' · SP '+pts(r.sp)+'</div></td>'+
+        '<div class="kpi-mini">ND '+pts(r.nd)+' · FTD '+pts(r.ftd)+' · AC '+pts(r.ac)+' · SP '+pts(r.sp)+(HASB&&r.bp>0?' · Booster '+pts(r.bp)+' (#'+r.br+')':'')+'</div></td>'+
         '<td class="col-kpi">'+pts(r.nd)+'</td><td class="col-kpi">'+pts(r.ftd)+'</td><td class="col-kpi">'+pts(r.ac)+'</td><td class="col-kpi">'+pts(r.sp)+'</td>'+
-        '<td><div class="total"><span class="bar"><i style="width:'+Math.min(100,r.total)+'%"></i></span><b>'+pts(r.total)+'</b></div></td></tr>';
+        '<td><div class="total"><span class="bar"><i style="width:'+Math.min(100,r.total)+'%"></i></span><b>'+pts(r.total)+'</b></div></td>'+
+        (HASB?'<td class="bcell col-kpi">'+(r.bp>0?'<b>'+pts(r.bp)+'</b><small>#'+r.br+(r.bprize?' · '+money(r.bprize):'')+'</small>':'–')+'</td>':'')+'</tr>';
     });
     wrap.innerHTML=h+'</tbody></table>';
     if(list.length>st.shown){ more.hidden=false;
